@@ -1,0 +1,12 @@
+{
+  "name": "pele-mermaid-browser-tests",
+  "private": true,
+  "type": "module",
+  "description": "Runs the plugin's bundled preview scripts in headless Chrome.",
+  "scripts": {
+    "test": "node --test --test-timeout=60000"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

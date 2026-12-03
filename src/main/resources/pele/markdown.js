@@ -85,9 +85,9 @@
     var codes = document.querySelectorAll('pre.code-fence > code');
     for (var i = 0; i < codes.length; i++) {
       var code = codes[i];
+      // JetBrains' bundled Mermaid plugin may have drawn into <code> too: its output is
+      // hidden with the code, and the source still comes from the copy button.
       if (!isMermaid(code)) continue;
-      // Another plugin drew this fence: anything but highlighting spans is not ours to replace.
-      if (code.querySelector(':scope > :not(span)')) continue;
       fences.push({ pre: code.parentElement, text: sourceOf(code.parentElement, code), output: null });
     }
 

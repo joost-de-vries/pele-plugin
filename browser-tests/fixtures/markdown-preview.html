@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background: #2b2d30; color: #dfe1e5; font-family: sans-serif; padding: 20px; }
+  pre.code-fence { background: #1e1f22; border: 1px solid #444; padding: 12px; white-space: pre; }
+</style>
+<!-- Loaded as in the Markdown preview: its scripts, then the extensions' scripts. -->
+<script src="intellij-markdown/incremental-dom.min.js"></script>
+<script src="intellij-markdown/incremental-dom-additions.js"></script>
+<script src="../../src/main/resources/pele/pele.global.js"></script>
+<script src="../../src/main/resources/pele/markdown.js"></script>
+</head>
+<body>
+<script>
+// A stand-in for the Markdown preview: renders blocks into <body> with Incremental DOM.
+// Fences follow DefaultCodeFenceGeneratingProvider (intellij-community, plugins/markdown).
+(function () {
+  const I = IncrementalDOM;
+
+  const base64 = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+  // The preview writes fence lines through EntityConverter, so entities show decoded.
+  const decoded = (text) => {
+    const t = document.createElement('textarea');
+    t.innerHTML = text.replace(/</g, '&lt;');
+    return t.value;
+  };
+
+  function codeLines(source) {
+    I.elementVoid('span', null, null, 'md-src-pos', '0..10');
+    for (const line of source.split(/(?<=\n)/)) {
+      I.elementOpen('span', null, null, 'md-src-pos', '10..20');
+      I.text(decoded(line));
+      I.elementClose('span');
+    }
+  }
+
+  // What JetBrains' bundled Mermaid plugin puts in the fence, after its mermaid.js has drawn it.
+  function bundledMermaidOutput() {
+    I.elementOpen('div', null, null, 'class', 'mermaid-wrapper');
+    I.elementOpen('div', null, null, 'class', 'mermaid-zoom-anchor');
+    I.elementVoid('button', null, null, 'class', 'mermaid-zoom-button mermaid-zoom-in');
+    I.elementClose('div');
+    I.elementOpen('div', null, null, 'class', 'mermaid', 'data-cache-id', 'x');
+    I.text('drawn by mermaid.js');
+    I.elementClose('div');
+    I.elementClose('div');
+  }
+
+  function fence({ lang, source, bundledMermaid }) {
+    I.elementOpen('pre', null, null, 'class', 'code-fence', 'md-src-pos', '0..100');
+    I.elementOpen('div', null, null, 'class', 'code-fence-highlighter-copy-button', 'data-fence-content', base64(source.trim()));
+    I.elementVoid('img', null, null, 'class', 'code-fence-highlighter-copy-button-icon');
+    I.elementOpen('span', null, null, 'class', 'tooltiptext');
+    I.text('Copy to clipboard');
+    I.elementClose('span');
+    I.elementClose('div');
+    I.elementOpen('code', null, null, 'class', 'language-' + lang);
+    if (bundledMermaid) bundledMermaidOutput();
+    else codeLines(source);
+    I.elementClose('code');
+    I.elementClose('pre');
+  }
+
+  function block(b) {
+    if (b.fence) return fence(b.fence);
+    I.elementOpen(b.tag || 'p', null, null, 'md-src-pos', '0..1');
+    I.text(b.text);
+    I.elementClose(b.tag || 'p');
+  }
+
+  // MarkdownJCEFHtmlPanel.updateDom: patch <body>, then notify the after-patch listeners.
+  window.showMarkdown = function (blocks) {
+    I.patch(document.body, () => blocks.forEach(block));
+    (I.notifications.afterPatchListeners || []).forEach((listener) => listener());
+  };
+})();
+</script>
+</body>
+</html>

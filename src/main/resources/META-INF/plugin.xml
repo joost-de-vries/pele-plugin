@@ -17,10 +17,24 @@
     <depends optional="true" config-file="pele-markdown.xml">org.intellij.plugins.markdown</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <fileType name="Mermaid"
-                  implementationClass="pele.mermaid.MermaidFileType"
-                  fieldName="INSTANCE"
-                  extensions="mmd;mermaid"/>
         <fileEditorProvider implementation="pele.mermaid.MermaidEditorProvider"/>
+        <applicationService serviceInterface="pele.mermaid.export.SvgTargetChooser"
+                            serviceImplementation="pele.mermaid.export.SaveDialogTargetChooser"/>
     </extensions>
+
+    <actions>
+        <!-- Shown in the Pele editor's toolbar; each item is one export, so no further dialog asks. -->
+        <group id="Pele.Export" text="Export" description="Export the diagram drawn by Pele"
+               popup="true" icon="AllIcons.ToolbarDecorator.Export">
+            <action id="Pele.SaveSvg.Light" class="pele.mermaid.export.SaveSvgAction$Light"
+                    text="Save as SVG (Light)…" description="Save the diagram as an SVG in light colors, without a background"/>
+            <action id="Pele.SaveSvg.Current" class="pele.mermaid.export.SaveSvgAction$Current"
+                    text="Save as SVG (Current Theme)…" description="Save the diagram as an SVG in the preview's colors, on its background"/>
+            <separator/>
+            <action id="Pele.CopySvg.Light" class="pele.mermaid.export.CopySvgAction$Light"
+                    text="Copy as SVG (Light)" description="Copy the diagram's SVG markup in light colors"/>
+            <action id="Pele.CopySvg.Current" class="pele.mermaid.export.CopySvgAction$Current"
+                    text="Copy as SVG (Current Theme)" description="Copy the diagram's SVG markup in the preview's colors"/>
+        </group>
+    </actions>
 </idea-plugin>
