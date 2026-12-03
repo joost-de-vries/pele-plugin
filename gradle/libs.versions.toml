@@ -1,0 +1,6 @@
+[versions]
+# Pele, the Mermaid renderer the previews bundle: npm's "pele", from Maven Central via mvnpm.
+pele = "1.13.0"
+
+[libraries]
+pele = { module = "org.mvnpm:pele", version.ref = "pele" }

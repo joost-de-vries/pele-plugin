@@ -3,7 +3,8 @@ import { after, before } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-export const resources = fileURLToPath(new URL('../src/main/resources/pele/', import.meta.url));
+// The scripts as built, with Pele: run `./gradlew processResources` first (`./gradlew check` does).
+export const resources = fileURLToPath(new URL('../build/resources/main/pele/', import.meta.url));
 export const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url));
 
 /** A fresh page per test, from one browser per test file. Fails the test on page errors. */

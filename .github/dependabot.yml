@@ -1,0 +1,22 @@
+# Pull requests for new versions. Pele comes from Maven Central (org.mvnpm:pele, which follows
+# npm on its own), so a Pele release shows up here as a Gradle update to gradle/libs.versions.toml.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: daily
+    groups:
+      pele:
+        patterns: ["org.mvnpm:pele"]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /browser-tests
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

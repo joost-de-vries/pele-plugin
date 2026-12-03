@@ -1,0 +1,29 @@
+# Builds the plugin and runs the IDE and browser tests, on pushes to main and on pull requests
+# (Dependabot's Pele updates included).
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: gradle/actions/setup-gradle@v4
+      # The browser tests drive the installed Google Chrome; the runner image has it.
+      - run: ./gradlew check verifyPlugin --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: build/reports/

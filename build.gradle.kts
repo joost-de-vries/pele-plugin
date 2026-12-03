@@ -1,5 +1,6 @@
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import javax.inject.Inject
 
 plugins {
     id("org.jetbrains.kotlin.jvm")
@@ -18,6 +19,35 @@ dependencies {
         bundledPlugin("org.intellij.plugins.markdown")
         testFramework(TestFrameworkType.Platform)
     }
+}
+
+// Pele's browser build and its license, bundled as pele/pele.global.js and pele/LICENSE-pele.txt. Its version is in gradle/libs.versions.toml.
+val pele by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+dependencies {
+    pele(libs.pele)
+}
+
+interface ArchiveServices {
+    @get:Inject val archives: ArchiveOperations
+}
+
+val peleScript by tasks.registering(Sync::class) {
+    description = "Takes Pele's browser build and license out of its jar, as resources."
+    val archives = objects.newInstance<ArchiveServices>().archives
+    from(pele.elements.map { jars -> jars.map { archives.zipTree(it.asFile) } }) {
+        include("META-INF/resources/_static/pele/*/dist/pele.global.js", "META-INF/resources/_static/pele/*/LICENSE")
+        eachFile { path = if (name == "LICENSE") "pele/LICENSE-pele.txt" else "pele/pele.global.js" }
+        includeEmptyDirs = false
+    }
+    into(layout.buildDirectory.dir("generated/pele"))
+}
+
+sourceSets.main {
+    resources.srcDir(peleScript)
 }
 
 intellijPlatform {
@@ -53,7 +83,8 @@ val browserTestsInstall by tasks.registering(Exec::class) {
 val browserTest by tasks.registering(Exec::class) {
     description = "Runs the preview scripts' tests in headless Chrome."
     group = "verification"
-    dependsOn(browserTestsInstall)
+    // The tests load the scripts as the plugin bundles them, Pele included.
+    dependsOn(browserTestsInstall, tasks.processResources)
     workingDir = browserTestsDir.asFile
     commandLine("npm", "test")
 }
