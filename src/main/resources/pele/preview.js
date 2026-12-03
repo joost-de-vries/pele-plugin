@@ -3,13 +3,29 @@
   var element = document.getElementById('diagram');
   var mounted = null;
 
+  // The plugin's layout setting: set as window.peleLayout before this script runs, and
+  // changed through peleSetLayout().
+  var layout = window.peleLayout || {};
+
+  function options() {
+    var o = { zoom: 'auto' };
+    if (typeof layout.autoDirection === 'boolean') o.autoDirection = layout.autoDirection;
+    if (typeof layout.directionBreakpoint === 'number') o.directionBreakpoint = layout.directionBreakpoint;
+    return o;
+  }
+
   window.peleSetSource = function (text) {
     try {
-      if (mounted) mounted.update(text);
-      else mounted = pele.mount(element, text, { zoom: 'auto' });
+      if (mounted) mounted.update(text, options());
+      else mounted = pele.mount(element, text, options());
     } catch (e) {
       // mount() and update() show the error in the element themselves.
     }
+  };
+
+  window.peleSetLayout = function (next) {
+    layout = next || {};
+    if (mounted) window.peleSetSource(mounted.source);
   };
 
   window.peleSetTheme = function (css) {

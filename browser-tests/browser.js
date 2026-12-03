@@ -16,8 +16,10 @@ export function usePage() {
     await browser?.close();
   });
 
-  return async function open(path) {
-    const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  /** Opens [path]; [init] runs before the page's own scripts, [viewport] sets its size. */
+  return async function open(path, { init, viewport = { width: 900, height: 700 } } = {}) {
+    const page = await browser.newPage({ viewport });
+    if (init) await page.addInitScript(init.fn, init.arg);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error));
     page.on('console', (message) => {

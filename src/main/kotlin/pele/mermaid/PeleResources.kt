@@ -1,11 +1,17 @@
 package pele.mermaid
 
+import pele.mermaid.settings.PeleSettings
+
 /** The bundled Pele script and preview page. */
 object PeleResources {
     const val PELE_JS = "pele/pele.global.js"
     const val MARKDOWN_JS = "pele/markdown.js"
+
+    /** Not a file: made from the settings for the Markdown preview (see [PeleSettings.layoutScript]). */
+    const val LAYOUT_JS = "pele/layout.js"
     private const val PREVIEW_HTML = "pele/preview.html"
     private const val THEME_TAG = "<style id=\"pele-theme\"></style>"
+    private const val LAYOUT_TAG = "<script id=\"pele-layout\"></script>"
     private val SCRIPT_TAG = Regex("""<script src="([\w.-]+)"></script>""")
 
     fun text(path: String): String =
@@ -19,8 +25,10 @@ object PeleResources {
         SCRIPT_TAG.replace(text(PREVIEW_HTML)) { "<script>" + text("pele/" + it.groupValues[1]) + "</script>" }
     }
 
-    /** The standalone preview page, with Pele, the preview script and the current theme inlined. */
-    fun previewHtml(): String = page.replace(THEME_TAG, "<style id=\"pele-theme\">${PeleTheme.css()}</style>")
+    /** The standalone preview page, with Pele, the preview script, the current theme and layout inlined. */
+    fun previewHtml(): String = page
+        .replace(THEME_TAG, "<style id=\"pele-theme\">${PeleTheme.css()}</style>")
+        .replace(LAYOUT_TAG, "<script id=\"pele-layout\">${PeleSettings.getInstance().layoutScript()}</script>")
 
     /** A JavaScript string literal for [value], safe to embed in a script or an HTML page. */
     fun jsString(value: String): String {

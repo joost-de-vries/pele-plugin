@@ -8,6 +8,9 @@ An IntelliJ Platform plugin that renders [Mermaid](https://mermaid.js.org) diagr
 - Builds on JetBrains' bundled Mermaid plugin: its highlighting and completion stay, and Pele
   replaces only its previews.
 - Colors and fonts follow the IDE's editor color scheme, and change with it.
+- Layout (Settings → Tools → Pele Mermaid): in a narrow pane Pele runs a wide diagram top to
+  bottom. Turn that off to keep the written direction, or set the width below which it happens
+  (default 640 px). Applies to both previews; an open Markdown preview picks it up when reopened.
 - Export (toolbar of the `.mmd` editor): Save as SVG or Copy as SVG, in Pele's light colors or
   the current theme (with the editor background). Exports are standalone: colors, fonts and
   corner radii are resolved, so no CSS variables or `color-mix()`. They also keep the written
@@ -27,7 +30,7 @@ Targets IntelliJ Platform 2026.2+ (build 262).
 ## Tests
 
 - `src/test/kotlin/`: IDE tests (IntelliJ test framework, JCEF off): how Mermaid files open,
-  the theme the preview gets, the page it loads, the export actions.
+  the theme the preview gets, the page it loads, the export actions, the layout setting.
 - `browser-tests/`: the bundled scripts in headless Chrome (Node 20+, Google Chrome installed or
   `CHROME=/path/to/chrome`). `preview.test.js` drives `preview.html` as the editor does;
   `markdown.test.js` runs `markdown.js` against the Markdown preview's own DOM patching;
@@ -37,6 +40,7 @@ Targets IntelliJ Platform 2026.2+ (build 262).
 ## Layout
 
 - `src/main/kotlin/pele/mermaid/`: split editor, JCEF preview, IDE → Pele theme.
+- `src/main/kotlin/pele/mermaid/settings/`: the layout setting and its settings page; previews get it as `window.peleLayout`.
 - `src/main/kotlin/pele/mermaid/export/`: Save / Copy as SVG actions; the preview page draws the SVG (`peleExportSvg` in `preview.js`).
 - `src/main/kotlin/pele/mermaid/markdown/`: Markdown preview extension (optional dependency). It only adds scripts; `markdown.js` finds ```` ```mermaid ```` fences in the preview's own HTML.
 - `src/main/resources/pele/`: bundled `pele.global.js` (Pele 1.13.0, MIT), `preview.html` + `preview.js`, `markdown.js`.

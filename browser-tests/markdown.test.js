@@ -100,3 +100,37 @@ test('fences drawn by the bundled Mermaid plugin show the Pele diagram instead',
   assert.equal(await page.evaluate(() => document.querySelector('.mermaid').checkVisibility()), false);
   page.assertNoErrors();
 });
+
+// --- Layout direction: the plugin's setting arrives as window.peleLayout, from a script the
+// preview loads before markdown.js. -----------------------------------------------------------
+
+const CHAIN = 'flowchart LR\n  A[First step] --> B[Second step] --> C[Third step] --> D[Fourth step] --> E[Fifth step]\n';
+
+async function narrowFence(layout) {
+  const init = layout && { fn: (l) => { window.peleLayout = l; }, arg: layout };
+  const page = await open(join(fixtures, 'markdown-preview.html'), { init, viewport: { width: 360, height: 700 } });
+  await show(page, [{ fence: { lang: 'mermaid', source: CHAIN } }]);
+  return page;
+}
+
+function fenceDirection(page) {
+  return page.evaluate(() => {
+    const svg = [...document.querySelectorAll('pre.code-fence svg')].find((s) => s.checkVisibility() && !s.closest('button'));
+    const box = svg.getBoundingClientRect();
+    return box.width > box.height ? 'across' : 'down';
+  });
+}
+
+test('in a narrow preview a wide diagram runs down, by default', async () => {
+  const page = await narrowFence();
+
+  assert.equal(await fenceDirection(page), 'down');
+  page.assertNoErrors();
+});
+
+test('with switching off, a narrow preview keeps the written direction', async () => {
+  const page = await narrowFence({ autoDirection: false, directionBreakpoint: 640 });
+
+  assert.equal(await fenceDirection(page), 'across');
+  page.assertNoErrors();
+});

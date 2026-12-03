@@ -69,10 +69,19 @@
   // The drawings of the last pass, in document order: { text, output }.
   var drawings = [];
 
+  // The plugin's layout setting, from the script it loads before this one.
+  function options() {
+    var layout = window.peleLayout || {};
+    var o = { zoom: 'auto' };
+    if (typeof layout.autoDirection === 'boolean') o.autoDirection = layout.autoDirection;
+    if (typeof layout.directionBreakpoint === 'number') o.directionBreakpoint = layout.directionBreakpoint;
+    return o;
+  }
+
   function mount(output, text) {
     try {
-      if (output.__pele) output.__pele.update(text);
-      else output.__pele = pele.mount(output, text, { zoom: 'auto' });
+      if (output.__pele) output.__pele.update(text, options());
+      else output.__pele = pele.mount(output, text, options());
     } catch (e) {
       // mount() and update() show the error in the element themselves.
     }
@@ -103,12 +112,13 @@
     });
     // A fence being edited takes over the next leftover drawing, in order. update() keeps the
     // last drawing, dimmed, while the text cannot be drawn.
+    var redraw = [];
     fences.forEach(function (fence) {
       if (fence.output) return;
       var reused = unused.shift();
       fence.output = reused ? reused.output : document.createElement('div');
       fence.output.className = 'pele-output';
-      mount(fence.output, fence.text);
+      redraw.push(fence);
     });
     unused.forEach(function (drawing) {
       if (drawing.output.__pele) drawing.output.__pele.destroy();
@@ -118,6 +128,8 @@
     fences.forEach(function (fence) {
       if (fence.pre.lastChild !== fence.output) fence.pre.appendChild(fence.output);
     });
+    // Drawn once in place, so the first drawing already has the preview's width.
+    redraw.forEach(function (fence) { mount(fence.output, fence.text); });
     drawings = fences.map(function (fence) { return { text: fence.text, output: fence.output }; });
   }
 

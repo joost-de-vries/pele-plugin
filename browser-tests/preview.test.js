@@ -68,3 +68,58 @@ test('a theme change recolors the page and the diagram', async () => {
   assert.deepEqual(colors, { page: 'rgb(16, 32, 48)', label: 'rgb(240, 224, 208)' });
   page.assertNoErrors();
 });
+
+// --- Layout direction ----------------------------------------------------------------------
+// The plugin's setting reaches the page as window.peleLayout, set before the page's scripts
+// run, and later changes as peleSetLayout(layout).
+
+const CHAIN = 'flowchart LR\n  A[First step] --> B[Second step] --> C[Third step] --> D[Fourth step] --> E[Fifth step]';
+const NARROW = { width: 360, height: 700 };
+
+/** A narrow preview showing CHAIN, with [layout] as the plugin would give it. */
+async function narrow(layout) {
+  const init = layout && { fn: (l) => { window.peleLayout = l; }, arg: layout };
+  const page = await open(join(resources, 'preview.html'), { init, viewport: NARROW });
+  await page.evaluate((s) => peleSetSource(s), CHAIN);
+  return page;
+}
+
+/** Which way the drawn diagram runs. */
+function direction(page) {
+  return page.evaluate(() => {
+    const box = document.querySelector('#diagram svg').getBoundingClientRect();
+    return box.width > box.height ? 'across' : 'down';
+  });
+}
+
+test('in a narrow pane a wide diagram runs down, by default', async () => {
+  const page = await narrow();
+
+  assert.equal(await direction(page), 'down');
+  page.assertNoErrors();
+});
+
+test('with switching off, a narrow pane keeps the written direction', async () => {
+  const page = await narrow({ autoDirection: false, directionBreakpoint: 640 });
+
+  assert.equal(await direction(page), 'across');
+  page.assertNoErrors();
+});
+
+test('a pane wider than the chosen width keeps the written direction', async () => {
+  const page = await narrow({ autoDirection: true, directionBreakpoint: 300 });
+
+  assert.equal(await direction(page), 'across');
+});
+
+test('a change of layout redraws the diagram at once', async () => {
+  const page = await narrow();
+
+  await page.evaluate(() => peleSetLayout({ autoDirection: false, directionBreakpoint: 640 }));
+  const off = await direction(page);
+  await page.evaluate(() => peleSetLayout({ autoDirection: true, directionBreakpoint: 640 }));
+  const on = await direction(page);
+
+  assert.deepEqual({ off, on }, { off: 'across', on: 'down' });
+  page.assertNoErrors();
+});

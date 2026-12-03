@@ -28,6 +28,7 @@ import org.cef.network.CefRequest
 import pele.mermaid.export.ExportTheme
 import pele.mermaid.export.SvgExporter
 import pele.mermaid.export.SvgResult
+import pele.mermaid.settings.PeleSettings
 import java.beans.PropertyChangeListener
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -106,6 +107,9 @@ class MermaidPreviewEditor(private val file: VirtualFile) : UserDataHolderBase()
             val bus = ApplicationManager.getApplication().messageBus.connect(this)
             bus.subscribe(EditorColorsManager.TOPIC, EditorColorsListener { pushTheme() })
             bus.subscribe(LafManagerListener.TOPIC, LafManagerListener { pushTheme() })
+            bus.subscribe(PeleSettings.TOPIC, PeleSettings.Listener {
+                run("peleSetLayout(${PeleSettings.getInstance().layoutJson()})")
+            })
         }
     }
 
