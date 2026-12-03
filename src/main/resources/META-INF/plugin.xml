@@ -1,0 +1,26 @@
+<idea-plugin>
+    <id>pele.mermaid</id>
+    <name>Pele Mermaid Preview</name>
+    <vendor>pele-mermaid</vendor>
+    <description><![CDATA[
+    Renders <a href="https://mermaid.js.org">Mermaid</a> diagrams with
+    <a href="https://pele.run">Pele</a>, a small synchronous Mermaid renderer.
+    <ul>
+      <li>Opens <code>.mmd</code> and <code>.mermaid</code> files in a split editor with a live preview.</li>
+      <li>Renders <code>```mermaid</code> code blocks in the Markdown preview.</li>
+      <li>Follows the IDE color scheme.</li>
+    </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.jcef</depends>
+    <depends optional="true" config-file="pele-markdown.xml">org.intellij.plugins.markdown</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="Mermaid"
+                  implementationClass="pele.mermaid.MermaidFileType"
+                  fieldName="INSTANCE"
+                  extensions="mmd;mermaid"/>
+        <fileEditorProvider implementation="pele.mermaid.MermaidEditorProvider"/>
+    </extensions>
+</idea-plugin>
